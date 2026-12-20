@@ -310,14 +310,28 @@ All tests below were run on my computer with XAMPP (PHP 8.0.30, MySQL on port
 - ChatGPT
 - Claude (Anthropic)
 
+### How I Worked With AI
+
+I planned and led this milestone. I collected the official Milestone 4
+requirements, checked with ChatGPT which parts my project was still missing,
+and split the work into steps: backend security first, then the frontend,
+then tests and documentation. I gave the AI tools clear rules: keep the code
+simple enough for me to explain, keep my existing design, use my existing
+services and DAOs, and do nothing on GitHub without my approval.
+
+I checked the results at every step. With ChatGPT I compared the work against
+the grading categories, and I asked for extra checks where I saw risks: PHP 8.0
+on my XAMPP, a database update that does not delete data, the real Nominatim
+API, booking when the external API is down, and security (other users' data,
+admin rights, XSS, passwords and tokens in logs). Several of the mistakes
+below were found because of these checks. I approved the commit and the push.
+
 ### What Each Tool Helped With
 
-**ChatGPT** checked my GitHub repository, listed the official Milestone 4
-requirements and wrote the instructions for Claude. ChatGPT also reviews
-Claude's work independently before I open the Pull Request.
+**ChatGPT** helped me read the requirements, review my GitHub repository and
+write precise instructions. It also reviewed the finished work independently.
 
-**Claude** compared my local project with GitHub, created the `milestone4`
-branch from the merged Milestone 3 code and implemented Milestone 4:
+**Claude** wrote most of the new code from my instructions and ran the tests:
 - JWT login and registration (`AuthService`, `routes/auth.php`) with the
   `firebase/php-jwt` library
 - reusable middleware: `AuthMiddleware` (401), `RoleMiddleware` (403),
@@ -328,7 +342,7 @@ branch from the merged Milestone 3 code and implemented Milestone 4:
 - connected frontend (`frontend/js/api.js` and `frontend/js/clean.js`) for all
   six entities, with role-based navigation and the Nominatim address search on
   the booking page
-- Swagger update, extended smoke test and an end-to-end browser test
+- Swagger update, extended smoke test and browser tests
 
 ### Important Prompts
 
@@ -465,8 +479,9 @@ computer:
   nominatim.openstreetmap.org directly, so the real PHP → Nominatim request
   still has to be tested on my computer.
 
-Results on my Windows/XAMPP computer (20.12.2026, run by Claude through helper
-scripts and the browser on my computer, XAMPP PHP 8.0.30, MariaDB 10.4.32 on port 3307):
+Results on my Windows/XAMPP computer (20.12.2026, XAMPP PHP 8.0.30,
+MariaDB 10.4.32 on port 3307; Claude ran the scripts and the browser test on my
+computer, and I checked the results):
 
 - [x] `composer update firebase/php-jwt` – installed php-jwt 7.3.1, Composer
       reported "Nothing to modify in lock file" and no security advisories
