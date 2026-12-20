@@ -38,7 +38,7 @@
                                 type="text"
                                 class="form-control"
                                 id="cleaner-name"
-                                value="Amila H."
+                                value=""
                                 readonly
                             >
                         </div>
@@ -58,12 +58,7 @@
                                 <option value="" selected disabled>
                                     Select a service
                                 </option>
-                                <option value="home">
-                                    Home Cleaning
-                                </option>
-                                <option value="deep">
-                                    Deep Cleaning
-                                </option>
+                                <!-- Filled from the services this cleaner offers -->
                             </select>
                         </div>
 
@@ -98,6 +93,48 @@
                                 >
                             </div>
 
+                        </div>
+
+                        <!-- Address search (OpenStreetMap Nominatim through GET /locations/search) -->
+                        <div class="mt-3">
+                            <label for="address-search"
+                                   class="form-label">
+                                Cleaning address
+                            </label>
+
+                            <div class="input-group">
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="address-search"
+                                    placeholder="e.g. Vijecnica, Sarajevo"
+                                >
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-success"
+                                    id="address-search-button">
+                                    Search
+                                </button>
+                            </div>
+
+                            <div class="list-group mt-2" id="address-results"></div>
+
+                            <!-- Filled by the search. If the search is not working,
+                                 the customer can type the address here. -->
+                            <input
+                                type="text"
+                                class="form-control mt-2"
+                                id="booking-address"
+                                placeholder="Choose a search result or type the address"
+                                maxlength="255"
+                                required
+                            >
+
+                            <div class="form-text">
+                                Use a public address. Address data ©
+                                <a href="https://www.openstreetmap.org/copyright"
+                                   target="_blank">OpenStreetMap contributors</a>.
+                            </div>
                         </div>
 
                         <!-- Duration -->
@@ -141,7 +178,7 @@
                                 id="booking-estimate"
                                 class="fs-5 fw-bold"
                                 aria-live="polite">
-                                50 KM
+                                0 KM
                             </output>
                         </div>
 
@@ -152,11 +189,7 @@
                             Confirm Booking
                         </button>
 
-                        <p class="small text-muted text-center
-                                  mt-3 mb-0">
-                            This is a booking form preview.
-                            No booking will be submitted.
-                        </p>
+                        <div id="booking-message"></div>
 
                     </form>
 

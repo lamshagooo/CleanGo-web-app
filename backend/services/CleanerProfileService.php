@@ -3,10 +3,48 @@
 require_once __DIR__ . '/BaseService.php';
 require_once __DIR__ . '/../dao/CleanerProfileDao.php';
 require_once __DIR__ . '/../dao/UserDao.php';
+require_once __DIR__ . '/../dao/ReviewDao.php';
 
 class CleanerProfileService extends BaseService {
     public function __construct() {
         $this->dao = new CleanerProfileDao();
+    }
+
+    // Profiles include the cleaner's name, rating and number of reviews.
+    public function getAll() {
+        return $this->dao->getDetails();
+    }
+
+    public function getById($id) {
+        $profile = $this->dao->getDetails($this->integer($id, 'ID'));
+        if (!$profile) {
+            throw new OutOfBoundsException('Record not found.');
+        }
+        return $profile;
+    }
+
+    // A cleaner can create only their own profile. Admin can create any profile.
+    public function createFor($data, $user) {
+        if (!$this->isAdmin($user)) {
+            $data['user_id'] = $user['id'];
+        }
+        return $this->create($data);
+    }
+
+    public function updateFor($id, $data, $user) {
+        $profile = $this->getById($id);
+        if (!$this->isAdmin($user)) {
+            if ((int) $profile['user_id'] !== (int) $user['id']) {
+                $this->forbid('You can only edit your own profile.');
+            }
+            unset($data['user_id']);
+        }
+        return $this->update($id, $data);
+    }
+
+    public function getReviews($id) {
+        $this->getById($id);
+        return (new ReviewDao())->getByCleanerId($id);
     }
 
     protected function validate($data, $current = []) {

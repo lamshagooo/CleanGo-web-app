@@ -2,255 +2,671 @@
   "openapi": "3.0.3",
   "info": {
     "title": "CleanGo API",
-    "version": "1.0.0",
-    "description": "Milestone 3 API for local testing. Authentication and SPA integration belong to Milestone 4."
+    "version": "2.0.0",
+    "description": "Milestone 4 CleanGo API with JWT authentication.\n\n1. Call POST /auth/login (demo users: admin@example.com, ema@example.com (customer), amila@example.com (cleaner); password Password123!).\n2. Copy the token, click **Authorize** and paste it.\n\nAccess rules: browsing services, cleaner profiles and cleaner services is public. Bookings, reviews, profile changes and address search need a token. Customers only see their own bookings, cleaners only see bookings for their profile, and admins can manage everything. 401 means missing, wrong or expired token. 403 means the user is logged in but not allowed."
   },
-  "servers": [{"url":"./"}],
+  "servers": [
+    {
+      "url": "./"
+    }
+  ],
   "paths": {
     "/users": {
       "get": {
-        "tags": ["users"],
+        "tags": [
+          "users"
+        ],
         "summary": "List records",
         "responses": {
           "200": {
             "description": "Records",
-            "content": {"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/User"}}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/User"
+                  }
+                }
+              }
+            }
           },
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Admin only."
       },
       "post": {
-        "tags": ["users"],
+        "tags": [
+          "users"
+        ],
         "summary": "Create a record",
-        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/UserCreate"}}}},
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreate"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Record created",
-            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/User"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
           },
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "409": {"$ref":"#/components/responses/Conflict"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Admin only."
       }
     },
     "/users/{id}": {
-      "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        }
+      ],
       "get": {
-        "tags": ["users"],
+        "tags": [
+          "users"
+        ],
         "summary": "Read a record",
         "responses": {
-          "200": {"description":"Record","content":{"application/json":{"schema":{"$ref":"#/components/schemas/User"}}}},
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "404": {"$ref":"#/components/responses/NotFound"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "200": {
+            "description": "Record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Admin only."
       },
       "patch": {
-        "tags": ["users"],
+        "tags": [
+          "users"
+        ],
         "summary": "Update the fields you send",
-        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/UserUpdate"}}}},
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserUpdate"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Updated record",
-            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/User"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
           },
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "404": {"$ref":"#/components/responses/NotFound"},
-          "409": {"$ref":"#/components/responses/Conflict"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Admin only."
       },
       "delete": {
-        "tags": ["users"],
+        "tags": [
+          "users"
+        ],
         "summary": "Delete a record",
         "responses": {
-          "204": {"description":"Deleted"},
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "404": {"$ref":"#/components/responses/NotFound"},
-          "409": {"$ref":"#/components/responses/Conflict"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Admin only."
       }
     },
     "/cleaner-profiles": {
       "get": {
-        "tags": ["cleaner-profiles"],
+        "tags": [
+          "cleaner-profiles"
+        ],
         "summary": "List records",
         "responses": {
           "200": {
             "description": "Records",
-            "content": {"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/CleanerProfile"}}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CleanerProfile"
+                  }
+                }
+              }
+            }
           },
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "description": "Public: no token needed."
       },
       "post": {
-        "tags": ["cleaner-profiles"],
+        "tags": [
+          "cleaner-profiles"
+        ],
         "summary": "Create a record",
         "requestBody": {
           "required": true,
-          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CleanerProfileCreate"}}}
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleanerProfileCreate"
+              }
+            }
+          }
         },
         "responses": {
           "201": {
             "description": "Record created",
-            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CleanerProfile"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanerProfile"
+                }
+              }
+            }
           },
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "409": {"$ref":"#/components/responses/Conflict"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Cleaner or admin. A cleaner creates their own profile."
       }
     },
     "/cleaner-profiles/{id}": {
-      "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        }
+      ],
       "get": {
-        "tags": ["cleaner-profiles"],
+        "tags": [
+          "cleaner-profiles"
+        ],
         "summary": "Read a record",
         "responses": {
           "200": {
             "description": "Record",
-            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CleanerProfile"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanerProfile"
+                }
+              }
+            }
           },
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "404": {"$ref":"#/components/responses/NotFound"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "description": "Public: no token needed."
       },
       "patch": {
-        "tags": ["cleaner-profiles"],
+        "tags": [
+          "cleaner-profiles"
+        ],
         "summary": "Update the fields you send",
         "requestBody": {
           "required": true,
-          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CleanerProfileUpdate"}}}
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleanerProfileUpdate"
+              }
+            }
+          }
         },
         "responses": {
           "200": {
             "description": "Updated record",
-            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CleanerProfile"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanerProfile"
+                }
+              }
+            }
           },
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "404": {"$ref":"#/components/responses/NotFound"},
-          "409": {"$ref":"#/components/responses/Conflict"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Cleaner (own profile) or admin."
       },
       "delete": {
-        "tags": ["cleaner-profiles"],
+        "tags": [
+          "cleaner-profiles"
+        ],
         "summary": "Delete a record",
         "responses": {
-          "204": {"description":"Deleted"},
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "404": {"$ref":"#/components/responses/NotFound"},
-          "409": {"$ref":"#/components/responses/Conflict"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Admin only."
       }
     },
     "/services": {
       "get": {
-        "tags": ["services"],
+        "tags": [
+          "services"
+        ],
         "summary": "List records",
         "responses": {
           "200": {
             "description": "Records",
-            "content": {"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/CleaningService"}}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CleaningService"
+                  }
+                }
+              }
+            }
           },
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "description": "Public: no token needed."
       },
       "post": {
-        "tags": ["services"],
+        "tags": [
+          "services"
+        ],
         "summary": "Create a record",
         "requestBody": {
           "required": true,
-          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CleaningServiceCreate"}}}
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleaningServiceCreate"
+              }
+            }
+          }
         },
         "responses": {
           "201": {
             "description": "Record created",
-            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CleaningService"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleaningService"
+                }
+              }
+            }
           },
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "409": {"$ref":"#/components/responses/Conflict"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Admin only."
       }
     },
     "/services/{id}": {
-      "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        }
+      ],
       "get": {
-        "tags": ["services"],
+        "tags": [
+          "services"
+        ],
         "summary": "Read a record",
         "responses": {
           "200": {
             "description": "Record",
-            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CleaningService"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleaningService"
+                }
+              }
+            }
           },
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "404": {"$ref":"#/components/responses/NotFound"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "description": "Public: no token needed."
       },
       "patch": {
-        "tags": ["services"],
+        "tags": [
+          "services"
+        ],
         "summary": "Update the fields you send",
         "requestBody": {
           "required": true,
-          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CleaningServiceUpdate"}}}
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleaningServiceUpdate"
+              }
+            }
+          }
         },
         "responses": {
           "200": {
             "description": "Updated record",
-            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CleaningService"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleaningService"
+                }
+              }
+            }
           },
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "404": {"$ref":"#/components/responses/NotFound"},
-          "409": {"$ref":"#/components/responses/Conflict"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Admin only."
       },
       "delete": {
-        "tags": ["services"],
+        "tags": [
+          "services"
+        ],
         "summary": "Delete a record",
         "responses": {
-          "204": {"description":"Deleted"},
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "404": {"$ref":"#/components/responses/NotFound"},
-          "409": {"$ref":"#/components/responses/Conflict"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Admin only."
       }
     },
     "/cleaner-services": {
       "get": {
-        "tags": ["cleaner-services"],
+        "tags": [
+          "cleaner-services"
+        ],
         "summary": "List records",
         "responses": {
           "200": {
             "description": "Records",
-            "content": {"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/CleanerService"}}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CleanerService"
+                  }
+                }
+              }
+            }
           },
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "description": "Public: no token needed."
       },
       "post": {
-        "tags": ["cleaner-services"],
+        "tags": [
+          "cleaner-services"
+        ],
         "summary": "Create a record",
         "requestBody": {
           "required": true,
-          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CleanerServiceCreate"}}}
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleanerServiceCreate"
+              }
+            }
+          }
         },
         "responses": {
           "201": {
             "description": "Record created",
-            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CleanerService"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanerService"
+                }
+              }
+            }
           },
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "409": {"$ref":"#/components/responses/Conflict"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Cleaner (own profile) or admin."
       }
     },
     "/cleaner-services/{cleanerId}/{serviceId}": {
@@ -259,218 +675,732 @@
           "name": "cleanerId",
           "in": "path",
           "required": true,
-          "schema": {"type":"integer","minimum":1,"maximum":2147483647}
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
         },
         {
           "name": "serviceId",
           "in": "path",
           "required": true,
-          "schema": {"type":"integer","minimum":1,"maximum":2147483647}
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
         }
       ],
       "get": {
-        "tags": ["cleaner-services"],
+        "tags": [
+          "cleaner-services"
+        ],
         "summary": "Read a record",
         "responses": {
           "200": {
             "description": "Record",
-            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CleanerService"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanerService"
+                }
+              }
+            }
           },
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "404": {"$ref":"#/components/responses/NotFound"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "description": "Public: no token needed."
       },
       "patch": {
-        "tags": ["cleaner-services"],
+        "tags": [
+          "cleaner-services"
+        ],
         "summary": "Change the service assigned to this cleaner",
         "requestBody": {
           "required": true,
-          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CleanerServiceUpdate"}}}
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleanerServiceUpdate"
+              }
+            }
+          }
         },
         "responses": {
           "200": {
             "description": "Updated record",
-            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CleanerService"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanerService"
+                }
+              }
+            }
           },
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "404": {"$ref":"#/components/responses/NotFound"},
-          "409": {"$ref":"#/components/responses/Conflict"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Cleaner (own profile) or admin."
       },
       "delete": {
-        "tags": ["cleaner-services"],
+        "tags": [
+          "cleaner-services"
+        ],
         "summary": "Delete a record",
         "responses": {
-          "204": {"description":"Deleted"},
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "404": {"$ref":"#/components/responses/NotFound"},
-          "409": {"$ref":"#/components/responses/Conflict"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Cleaner (own profile) or admin."
       }
     },
     "/bookings": {
       "get": {
-        "tags": ["bookings"],
+        "tags": [
+          "bookings"
+        ],
         "summary": "List records",
         "responses": {
           "200": {
-            "description": "Records",
-            "content": {"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/Booking"}}}}
+            "description": "Bookings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookingDetails"
+                  }
+                }
+              }
+            }
           },
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Logged in. Admin: all bookings. Customer: own bookings. Cleaner: bookings for own profile. Includes customer, cleaner and service names."
       },
       "post": {
-        "tags": ["bookings"],
+        "tags": [
+          "bookings"
+        ],
         "summary": "Create a record",
-        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/BookingCreate"}}}},
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingCreate"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Record created",
-            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Booking"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            }
           },
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "409": {"$ref":"#/components/responses/Conflict"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Customer or admin. A customer always books for themselves."
       }
     },
     "/bookings/{id}": {
-      "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        }
+      ],
       "get": {
-        "tags": ["bookings"],
+        "tags": [
+          "bookings"
+        ],
         "summary": "Read a record",
         "responses": {
           "200": {
             "description": "Record",
-            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Booking"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            }
           },
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "404": {"$ref":"#/components/responses/NotFound"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Logged in. Only the customer, the assigned cleaner or an admin."
       },
       "patch": {
-        "tags": ["bookings"],
+        "tags": [
+          "bookings"
+        ],
         "summary": "Update the fields you send",
-        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/BookingUpdate"}}}},
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingUpdate"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Updated record",
-            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Booking"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            }
           },
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "404": {"$ref":"#/components/responses/NotFound"},
-          "409": {"$ref":"#/components/responses/Conflict"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Logged in. Only the customer (cancel), the assigned cleaner (confirm/complete/cancel) or an admin."
       },
       "delete": {
-        "tags": ["bookings"],
+        "tags": [
+          "bookings"
+        ],
         "summary": "Delete a record",
         "responses": {
-          "204": {"description":"Deleted"},
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "404": {"$ref":"#/components/responses/NotFound"},
-          "409": {"$ref":"#/components/responses/Conflict"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Admin only."
       }
     },
     "/reviews": {
       "get": {
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "summary": "List records",
         "responses": {
           "200": {
             "description": "Records",
-            "content": {"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/Review"}}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Review"
+                  }
+                }
+              }
+            }
           },
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Admin only."
       },
       "post": {
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "summary": "Create a record",
-        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReviewCreate"}}}},
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewCreate"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Record created",
-            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Review"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Review"
+                }
+              }
+            }
           },
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "409": {"$ref":"#/components/responses/Conflict"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Customer or admin. A customer can only review their own completed booking."
       }
     },
     "/reviews/{id}": {
-      "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        }
+      ],
       "get": {
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "summary": "Read a record",
         "responses": {
-          "200": {"description":"Record","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Review"}}}},
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "404": {"$ref":"#/components/responses/NotFound"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "200": {
+            "description": "Record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Review"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Admin only."
       },
       "patch": {
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "summary": "Update the fields you send",
-        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReviewUpdate"}}}},
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewUpdate"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Updated record",
-            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Review"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Review"
+                }
+              }
+            }
           },
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "404": {"$ref":"#/components/responses/NotFound"},
-          "409": {"$ref":"#/components/responses/Conflict"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Admin only."
       },
       "delete": {
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "summary": "Delete a record",
         "responses": {
-          "204": {"description":"Deleted"},
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "404": {"$ref":"#/components/responses/NotFound"},
-          "409": {"$ref":"#/components/responses/Conflict"},
-          "500": {"$ref":"#/components/responses/ServerError"}
-        }
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Admin only."
       }
     },
     "/locations/search": {
       "get": {
-        "tags": ["locations"],
+        "tags": [
+          "locations"
+        ],
         "summary": "Find locations by public address",
         "responses": {
           "200": {
             "description": "Matching locations. An empty matches array means no results.",
-            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/LocationResults"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationResults"
+                }
+              }
+            }
           },
-          "400": {"$ref":"#/components/responses/BadRequest"},
-          "429": {"$ref":"#/components/responses/RateLimit"},
-          "500": {"$ref":"#/components/responses/ServerError"},
-          "502": {"$ref":"#/components/responses/ProviderError"},
-          "504": {"$ref":"#/components/responses/ProviderTimeout"}
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "502": {
+            "$ref": "#/components/responses/ProviderError"
+          },
+          "504": {
+            "$ref": "#/components/responses/ProviderTimeout"
+          }
         },
-        "description": "Manual demo search using OpenStreetMap Nominatim. Use public addresses only. Address data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). See the [usage policy](https://operations.osmfoundation.org/policies/nominatim/).",
+        "description": "Logged in (any role). Manual demo search using OpenStreetMap Nominatim. Use public addresses only. Address data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). See the [usage policy](https://operations.osmfoundation.org/policies/nominatim/).",
         "parameters": [
           {
             "name": "address",
             "in": "query",
             "required": true,
-            "schema": {"type":"string","maxLength":200,"minLength":3},
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 3
+            },
             "example": "Vijecnica, Sarajevo"
           }
         ]
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Register a customer or cleaner and get a token",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Register"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Account created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Log in and get a token",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Get the user saved in the token",
+        "responses": {
+          "200": {
+            "description": "Logged-in user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/cleaner-profiles/{id}/reviews": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "cleaner-profiles"
+        ],
+        "summary": "Public reviews for one cleaner",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Reviews",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReviewWithNames"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
       }
     }
   },
@@ -479,45 +1409,111 @@
       "Error": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["error"],
-        "properties": {"error":{"type":"string"}}
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
       },
       "LocationResults": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["matches","attribution","attribution_url"],
+        "required": [
+          "matches",
+          "attribution",
+          "attribution_url"
+        ],
         "properties": {
           "matches": {
             "type": "array",
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["address","latitude","longitude"],
-              "properties": {"address":{"type":"string"},"latitude":{"type":"number"},"longitude":{"type":"number"}}
+              "required": [
+                "address",
+                "latitude",
+                "longitude"
+              ],
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "latitude": {
+                  "type": "number"
+                },
+                "longitude": {
+                  "type": "number"
+                }
+              }
             }
           },
-          "attribution": {"type":"string"},
-          "attribution_url": {"type":"string","format":"uri"}
+          "attribution": {
+            "type": "string"
+          },
+          "attribution_url": {
+            "type": "string",
+            "format": "uri"
+          }
         }
       },
       "User": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id","name","email","role"],
+        "required": [
+          "id",
+          "name",
+          "email",
+          "role"
+        ],
         "properties": {
-          "id": {"type":"integer","minimum":1,"maximum":2147483647},
-          "name": {"type":"string","maxLength":100,"minLength":1},
-          "email": {"type":"string","maxLength":150,"format":"email"},
-          "role": {"type":"string","enum":["customer","cleaner","admin"]}
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 150,
+            "format": "email"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "customer",
+              "cleaner",
+              "admin"
+            ]
+          }
         }
       },
       "UserCreate": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["name","email","password","role"],
+        "required": [
+          "name",
+          "email",
+          "password",
+          "role"
+        ],
         "properties": {
-          "name": {"type":"string","maxLength":100,"minLength":1},
-          "email": {"type":"string","maxLength":150,"format":"email"},
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 150,
+            "format": "email"
+          },
           "password": {
             "type": "string",
             "maxLength": 255,
@@ -527,15 +1523,30 @@
             "description": "At least 8 characters.",
             "example": "example-password"
           },
-          "role": {"type":"string","enum":["customer","cleaner","admin"]}
+          "role": {
+            "type": "string",
+            "enum": [
+              "customer",
+              "cleaner",
+              "admin"
+            ]
+          }
         }
       },
       "UserUpdate": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "name": {"type":"string","maxLength":100,"minLength":1},
-          "email": {"type":"string","maxLength":150,"format":"email"},
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 150,
+            "format": "email"
+          },
           "password": {
             "type": "string",
             "maxLength": 255,
@@ -545,165 +1556,503 @@
             "description": "At least 8 characters.",
             "example": "example-password"
           },
-          "role": {"type":"string","enum":["customer","cleaner","admin"]}
+          "role": {
+            "type": "string",
+            "enum": [
+              "customer",
+              "cleaner",
+              "admin"
+            ]
+          }
         },
         "minProperties": 1
       },
       "CleanerProfile": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id","user_id","hourly_rate","bio","location","experience_years"],
+        "required": [
+          "id",
+          "user_id",
+          "hourly_rate",
+          "bio",
+          "location",
+          "experience_years"
+        ],
         "properties": {
-          "id": {"type":"integer","minimum":1,"maximum":2147483647},
-          "user_id": {"type":"integer","minimum":1,"maximum":2147483647,"description":"ID of a user with the cleaner role."},
-          "hourly_rate": {"type":"string","example":"25.00"},
-          "bio": {"type":"string","maxLength":16000,"nullable":true},
-          "location": {"type":"string","maxLength":100,"nullable":true},
-          "experience_years": {"type":"integer","minimum":0,"maximum":2147483647,"default":0}
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "user_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "ID of a user with the cleaner role."
+          },
+          "hourly_rate": {
+            "type": "string",
+            "example": "25.00"
+          },
+          "bio": {
+            "type": "string",
+            "maxLength": 16000,
+            "nullable": true
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true
+          },
+          "experience_years": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "default": 0
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the cleaner (from users)."
+          },
+          "rating": {
+            "type": "string",
+            "nullable": true,
+            "example": "4.5",
+            "description": "Average review rating."
+          },
+          "review_count": {
+            "type": "integer"
+          }
         }
       },
       "CleanerProfileCreate": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["user_id","hourly_rate"],
+        "required": [
+          "hourly_rate"
+        ],
         "properties": {
-          "user_id": {"type":"integer","minimum":1,"maximum":2147483647,"description":"ID of a user with the cleaner role."},
-          "hourly_rate": {"type":"number","minimum":0},
-          "bio": {"type":"string","maxLength":16000,"nullable":true},
-          "location": {"type":"string","maxLength":100,"nullable":true},
-          "experience_years": {"type":"integer","minimum":0,"maximum":2147483647,"default":0}
-        }
+          "user_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "ID of a user with the cleaner role."
+          },
+          "hourly_rate": {
+            "type": "number",
+            "minimum": 0
+          },
+          "bio": {
+            "type": "string",
+            "maxLength": 16000,
+            "nullable": true
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true
+          },
+          "experience_years": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "default": 0
+          }
+        },
+        "description": "A cleaner can leave out user_id: the API uses the logged-in cleaner."
       },
       "CleanerProfileUpdate": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "user_id": {"type":"integer","minimum":1,"maximum":2147483647,"description":"ID of a user with the cleaner role."},
-          "hourly_rate": {"type":"number","minimum":0},
-          "bio": {"type":"string","maxLength":16000,"nullable":true},
-          "location": {"type":"string","maxLength":100,"nullable":true},
-          "experience_years": {"type":"integer","minimum":0,"maximum":2147483647,"default":0}
+          "user_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "ID of a user with the cleaner role."
+          },
+          "hourly_rate": {
+            "type": "number",
+            "minimum": 0
+          },
+          "bio": {
+            "type": "string",
+            "maxLength": 16000,
+            "nullable": true
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true
+          },
+          "experience_years": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "default": 0
+          }
         },
         "minProperties": 1
       },
       "CleaningService": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id","name","description","base_price"],
+        "required": [
+          "id",
+          "name",
+          "description",
+          "base_price"
+        ],
         "properties": {
-          "id": {"type":"integer","minimum":1,"maximum":2147483647},
-          "name": {"type":"string","maxLength":100,"minLength":1},
-          "description": {"type":"string","maxLength":16000,"nullable":true},
-          "base_price": {"type":"string","example":"25.00"}
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 16000,
+            "nullable": true
+          },
+          "base_price": {
+            "type": "string",
+            "example": "25.00"
+          }
         }
       },
       "CleaningServiceCreate": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["name","base_price"],
+        "required": [
+          "name",
+          "base_price"
+        ],
         "properties": {
-          "name": {"type":"string","maxLength":100,"minLength":1},
-          "description": {"type":"string","maxLength":16000,"nullable":true},
-          "base_price": {"type":"number","minimum":0}
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 16000,
+            "nullable": true
+          },
+          "base_price": {
+            "type": "number",
+            "minimum": 0
+          }
         }
       },
       "CleaningServiceUpdate": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "name": {"type":"string","maxLength":100,"minLength":1},
-          "description": {"type":"string","maxLength":16000,"nullable":true},
-          "base_price": {"type":"number","minimum":0}
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 16000,
+            "nullable": true
+          },
+          "base_price": {
+            "type": "number",
+            "minimum": 0
+          }
         },
         "minProperties": 1
       },
       "CleanerService": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["cleaner_id","service_id"],
+        "required": [
+          "cleaner_id",
+          "service_id"
+        ],
         "properties": {
-          "cleaner_id": {"type":"integer","minimum":1,"maximum":2147483647},
-          "service_id": {"type":"integer","minimum":1,"maximum":2147483647}
+          "cleaner_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "service_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
         }
       },
       "CleanerServiceCreate": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["cleaner_id","service_id"],
+        "required": [
+          "cleaner_id",
+          "service_id"
+        ],
         "properties": {
-          "cleaner_id": {"type":"integer","minimum":1,"maximum":2147483647},
-          "service_id": {"type":"integer","minimum":1,"maximum":2147483647}
+          "cleaner_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "service_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
         }
       },
       "CleanerServiceUpdate": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["service_id"],
-        "properties": {"service_id":{"type":"integer","minimum":1,"maximum":2147483647}}
+        "required": [
+          "service_id"
+        ],
+        "properties": {
+          "service_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        }
       },
       "Booking": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id","user_id","cleaner_id","service_id","booking_date","booking_time","duration","status"],
+        "required": [
+          "id",
+          "user_id",
+          "cleaner_id",
+          "service_id",
+          "booking_date",
+          "booking_time",
+          "duration",
+          "status"
+        ],
         "properties": {
-          "id": {"type":"integer","minimum":1,"maximum":2147483647},
-          "user_id": {"type":"integer","minimum":1,"maximum":2147483647,"description":"ID of a customer."},
-          "cleaner_id": {"type":"integer","minimum":1,"maximum":2147483647},
-          "service_id": {"type":"integer","minimum":1,"maximum":2147483647,"description":"The cleaner must offer this service."},
-          "booking_date": {"type":"string","format":"date","example":"2027-06-01"},
-          "booking_time": {"type":"string","example":"09:30"},
-          "duration": {"type":"integer","minimum":1,"maximum":2147483647,"description":"Duration in hours."},
-          "status": {"type":"string","enum":["pending","confirmed","completed","cancelled"],"default":"pending"}
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "user_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "ID of a customer."
+          },
+          "cleaner_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "service_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "The cleaner must offer this service."
+          },
+          "booking_date": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-06-01"
+          },
+          "booking_time": {
+            "type": "string",
+            "example": "09:30"
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Duration in hours."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "confirmed",
+              "completed",
+              "cancelled"
+            ],
+            "default": "pending"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true,
+            "example": "Vijecnica, Sarajevo",
+            "description": "Address picked with the Nominatim search."
+          }
         }
       },
       "BookingCreate": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["user_id","cleaner_id","service_id","booking_date","booking_time","duration"],
+        "required": [
+          "cleaner_id",
+          "service_id",
+          "booking_date",
+          "booking_time",
+          "duration"
+        ],
         "properties": {
-          "user_id": {"type":"integer","minimum":1,"maximum":2147483647,"description":"ID of a customer."},
-          "cleaner_id": {"type":"integer","minimum":1,"maximum":2147483647},
-          "service_id": {"type":"integer","minimum":1,"maximum":2147483647,"description":"The cleaner must offer this service."},
-          "booking_date": {"type":"string","format":"date","example":"2027-06-01"},
-          "booking_time": {"type":"string","example":"09:30"},
-          "duration": {"type":"integer","minimum":1,"maximum":2147483647,"description":"Duration in hours."},
-          "status": {"type":"string","enum":["pending","confirmed","completed","cancelled"],"default":"pending"}
+          "user_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Customers can leave this out: the API uses the logged-in customer. Admin must send it."
+          },
+          "cleaner_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "service_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "The cleaner must offer this service."
+          },
+          "booking_date": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-06-01"
+          },
+          "booking_time": {
+            "type": "string",
+            "example": "09:30"
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Duration in hours."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "confirmed",
+              "completed",
+              "cancelled"
+            ],
+            "default": "pending"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true,
+            "example": "Vijecnica, Sarajevo",
+            "description": "Address picked with the Nominatim search."
+          }
         }
       },
       "BookingUpdate": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "user_id": {"type":"integer","minimum":1,"maximum":2147483647,"description":"ID of a customer."},
-          "cleaner_id": {"type":"integer","minimum":1,"maximum":2147483647},
-          "service_id": {"type":"integer","minimum":1,"maximum":2147483647,"description":"The cleaner must offer this service."},
-          "booking_date": {"type":"string","format":"date","example":"2027-06-01"},
-          "booking_time": {"type":"string","example":"09:30"},
-          "duration": {"type":"integer","minimum":1,"maximum":2147483647,"description":"Duration in hours."},
-          "status": {"type":"string","enum":["pending","confirmed","completed","cancelled"],"default":"pending"}
+          "user_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "ID of a customer."
+          },
+          "cleaner_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "service_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "The cleaner must offer this service."
+          },
+          "booking_date": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-06-01"
+          },
+          "booking_time": {
+            "type": "string",
+            "example": "09:30"
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Duration in hours."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "confirmed",
+              "completed",
+              "cancelled"
+            ],
+            "default": "pending"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true,
+            "example": "Vijecnica, Sarajevo",
+            "description": "Address picked with the Nominatim search."
+          }
         },
-        "minProperties": 1
+        "minProperties": 1,
+        "description": "Admin can change every field. Customers can only send {\"status\":\"cancelled\"}. Cleaners can only send status confirmed, completed or cancelled."
       },
       "Review": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id","booking_id","rating","comment"],
+        "required": [
+          "id",
+          "booking_id",
+          "rating",
+          "comment"
+        ],
         "properties": {
-          "id": {"type":"integer","minimum":1,"maximum":2147483647},
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
           "booking_id": {
             "type": "integer",
             "minimum": 1,
             "maximum": 2147483647,
             "description": "ID of a completed booking. Each booking can have one review."
           },
-          "rating": {"type":"integer","minimum":1,"maximum":5},
-          "comment": {"type":"string","maxLength":16000,"nullable":true}
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 16000,
+            "nullable": true
+          }
         }
       },
       "ReviewCreate": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["booking_id","rating"],
+        "required": [
+          "booking_id",
+          "rating"
+        ],
         "properties": {
           "booking_id": {
             "type": "integer",
@@ -711,8 +2060,16 @@
             "maximum": 2147483647,
             "description": "ID of a completed booking. Each booking can have one review."
           },
-          "rating": {"type":"integer","minimum":1,"maximum":5},
-          "comment": {"type":"string","maxLength":16000,"nullable":true}
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 16000,
+            "nullable": true
+          }
         }
       },
       "ReviewUpdate": {
@@ -725,42 +2082,336 @@
             "maximum": 2147483647,
             "description": "ID of a completed booking. Each booking can have one review."
           },
-          "rating": {"type":"integer","minimum":1,"maximum":5},
-          "comment": {"type":"string","maxLength":16000,"nullable":true}
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 16000,
+            "nullable": true
+          }
         },
         "minProperties": 1
+      },
+      "BookingDetails": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "user_id",
+          "cleaner_id",
+          "service_id",
+          "booking_date",
+          "booking_time",
+          "duration",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "user_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "ID of a customer."
+          },
+          "cleaner_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "service_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "The cleaner must offer this service."
+          },
+          "booking_date": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-06-01"
+          },
+          "booking_time": {
+            "type": "string",
+            "example": "09:30"
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Duration in hours."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "confirmed",
+              "completed",
+              "cancelled"
+            ],
+            "default": "pending"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true,
+            "example": "Vijecnica, Sarajevo",
+            "description": "Address picked with the Nominatim search."
+          },
+          "customer_name": {
+            "type": "string"
+          },
+          "cleaner_name": {
+            "type": "string"
+          },
+          "service_name": {
+            "type": "string"
+          },
+          "hourly_rate": {
+            "type": "string",
+            "example": "25.00"
+          },
+          "review_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "ID of the review if this booking has one."
+          }
+        }
+      },
+      "ReviewWithNames": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "booking_id",
+          "rating",
+          "comment"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "booking_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "ID of a completed booking. Each booking can have one review."
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 16000,
+            "nullable": true
+          },
+          "customer_name": {
+            "type": "string"
+          },
+          "service_name": {
+            "type": "string"
+          }
+        }
+      },
+      "Credentials": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "ema@example.com"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "example": "Password123!"
+          }
+        }
+      },
+      "Register": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "example": "Lejla K."
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "lejla@example.com"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "example": "Password123!"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "customer",
+              "cleaner"
+            ],
+            "default": "customer",
+            "description": "Admin accounts cannot be registered."
+          }
+        }
+      },
+      "AuthResult": {
+        "type": "object",
+        "required": [
+          "token",
+          "user"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "JWT. Send it as: Authorization: Bearer <token>"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        }
       }
     },
     "responses": {
       "BadRequest": {
         "description": "Invalid input",
-        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "NotFound": {
         "description": "Record not found",
-        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "Conflict": {
         "description": "Duplicate value or related record prevents the change",
-        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "ServerError": {
         "description": "Unexpected server error",
-        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "RateLimit": {
         "description": "Wait one second before trying again",
-        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
-        "headers": {"Retry-After":{"schema":{"type":"integer","example":1}}}
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        }
       },
       "ProviderError": {
         "description": "The address provider failed or returned invalid data",
-        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "ProviderTimeout": {
         "description": "The address provider timed out",
-        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Missing, invalid or expired token, or wrong login details",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Logged in, but this role or user is not allowed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "auth",
+      "description": "Register, log in and get a JWT"
+    }
+  ]
 }

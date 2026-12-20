@@ -302,3 +302,183 @@ All tests below were run on my computer with XAMPP (PHP 8.0.30, MySQL on port
 - Swagger UI (/docs) and /openapi.json returned 200.
 - Git does not track backend/config/config.php, vendor/ or log files.
 
+
+----------------------------------------------------
+## Milestone 4 – Authentication, Authorization, Middleware, Logging and Connected Frontend
+
+### AI Tools Used
+- ChatGPT
+- Claude (Anthropic)
+
+### What Each Tool Helped With
+
+**ChatGPT** checked my GitHub repository, listed the official Milestone 4
+requirements and wrote the instructions for Claude. ChatGPT also reviews
+Claude's work independently before I open the Pull Request.
+
+**Claude** compared my local project with GitHub, created the `milestone4`
+branch from the merged Milestone 3 code and implemented Milestone 4:
+- JWT login and registration (`AuthService`, `routes/auth.php`) with the
+  `firebase/php-jwt` library
+- reusable middleware: `AuthMiddleware` (401), `RoleMiddleware` (403),
+  `RequestLogMiddleware` and `ErrorMiddleware`
+- ownership checks in the services (bookings, reviews, cleaner profiles and
+  cleaner services)
+- `Logger` with `info.log` and `error.log`
+- connected frontend (`frontend/js/api.js` and `frontend/js/clean.js`) for all
+  six entities, with role-based navigation and the Nominatim address search on
+  the booking page
+- Swagger update, extended smoke test and an end-to-end browser test
+
+### Important Prompts
+
+**Prompt 1 (ChatGPT → Claude):**
+"Implement Milestone 4 according to the official requirements. Keep ALL code
+very simple because I must explain and modify it during my oral defense. Do not
+redesign the application. Do not commit, push or merge anything without my
+approval."
+
+Result: Claude built the features in stages (backend, frontend, tests and
+documentation) and kept the existing page design and the existing services.
+
+**Prompt 2 (Claude, design decision):**
+Which routes should be public? Claude proposed: browsing services, cleaner
+profiles and cleaner services is public (as in Milestone 1). Everything else
+needs a token, and admin routes give full CRUD for all six entities.
+
+Result: The rule is written in README.md and in Swagger, so I can explain it
+during the defense.
+
+### AI Mistakes and Corrections
+
+**Mistake 1 – A broken token returned 409 instead of 401**
+
+Claude's first `AuthMiddleware` caught `LogicException` and threw it again, so
+that a missing JWT secret would be reported as a server error. But `php-jwt`
+throws `DomainException` for a token with invalid JSON, and `DomainException`
+is a subclass of `LogicException`. The broken token was therefore passed to
+`ErrorMiddleware`, which turns `DomainException` into 409 Conflict.
+
+How it was detected:
+The end-to-end browser test put the fake token `expired.token.value` in the
+browser storage. The user was expected to be sent to the login page, but the
+page stayed on My Bookings. The smoke test had only used a token without dots
+(`not-a-real-token`), which throws a different exception, so it had not found
+the problem.
+
+Correction:
+`AuthMiddleware` now catches only the token exceptions from php-jwt
+(`UnexpectedValueException` and `DomainException`) and returns 401. The smoke
+test now also sends `expired.token.value` and expects 401.
+
+**Mistake 2 – The browser test cancelled the wrong booking**
+
+The test clicked the first "Cancel Booking" button on My Bookings. Claude
+assumed the newest booking would be at the bottom, but the API sorts bookings
+newest first. The test cancelled the booking it had just created, and the
+cleaner could not confirm it later in the same test.
+
+How it was detected:
+The test stopped with a timeout while waiting for the cleaner's "Confirm"
+button.
+
+Correction:
+The test now cancels the booking that has the date "November 10, 2026".
+
+**Mistake 3 – `required` does not work on a read-only field**
+
+The first version of the booking form used `readonly required` on the chosen
+address field. Browsers do not validate read-only fields, so a booking could
+be sent without an address.
+
+How it was detected:
+While reviewing the booking form code, before the browser test.
+
+Correction:
+The address field is no longer read-only (see Mistake 5), so the browser's
+`required` check works again. `clean.js` also checks the address before
+sending the booking. The browser test checks that an empty address is blocked.
+
+**Mistake 4 – Addresses with quotes were cut off**
+
+The first `escapeHtml()` function changed `<`, `>` and `&`, but not quotes.
+The address search puts each address into a `data-address="..."` attribute.
+Real Nominatim addresses in Sarajevo contain quotes, for example
+`MZ "Baščaršija"`, so the chosen address was cut off at the first quote.
+
+How it was detected:
+ChatGPT asked for a test with the real Nominatim API. The real answer for
+"Vijecnica, Sarajevo" was loaded in the browser on my computer and then used in
+the browser test. The stub address "Sarajevo City Hall" has no quotes, so the
+earlier tests had not found the problem.
+
+Correction:
+`escapeHtml()` now also replaces `"` and `'`. The browser test chooses the
+real address and checks that the whole address is saved.
+
+**Mistake 5 – Booking was impossible when the address API was down**
+
+In the first version the address field was read-only and could only be filled
+from a search result. If Nominatim was not reachable, no booking could be made.
+
+How it was detected:
+ChatGPT asked whether booking still works when the external API is unavailable.
+
+Correction:
+The address field can now be typed by hand. If the search fails, the page
+shows the error and says that the address can be typed below.
+
+### Security Notes
+- Passwords are stored with `password_hash()` and checked with
+  `password_verify()`. No API response contains the `password` field.
+- Registration only allows `customer` and `cleaner`. Only an admin can change
+  a role (`PATCH /users/{id}` is admin-only).
+- The JWT secret is only in `backend/config/config.php`, which Git ignores.
+- The logs never contain passwords, password hashes, tokens or the JWT secret.
+  Failed logins log only the email. The smoke test checks this.
+- Every value from the API is put into the page with `escapeHtml()` or
+  `textContent`, so HTML in names, addresses or reviews is shown as text.
+
+### Verification
+
+Claude ran these checks in its own Linux test environment, not on my Windows
+computer:
+
+- **PHP 8.0.30** (the same version as my XAMPP) with MariaDB 10.11,
+  FlightPHP 3.19.5 and firebase/php-jwt 7.3.1 installed from `composer.lock`.
+  All project and library files passed `php -l` on PHP 8.0.30. php-jwt 7.3.1
+  needs PHP ^8.0 and FlightPHP 3.19.5 needs PHP >= 7.4.
+- `database/milestone4.sql` was run twice on a Milestone 3 database with an
+  extra user and booking. No data was lost, the second run changed nothing.
+- `php backend/tests/smoke.php http://127.0.0.1:8083 crud` passed:
+  401 and 403 cases, role escalation, protected booking fields, ownership,
+  no password hashes in responses, CRUD for all six entities, and no secrets
+  in the log files.
+- `php backend/tests/smoke.php http://127.0.0.1:8085 locations` passed with
+  the fake Nominatim server.
+- Browser tests (Playwright with Chrome) passed for guest, customer, cleaner
+  and admin, including: booking with address search, booking with a typed
+  address while the address API was down, HTML/JavaScript in names, addresses
+  and reviews shown as text, and admin changes to all six entities.
+- The real Nominatim API answer for "Vijecnica, Sarajevo" was loaded on my
+  computer and used in a browser test. Claude's test environment cannot reach
+  nominatim.openstreetmap.org directly, so the real PHP → Nominatim request
+  still has to be tested on my computer.
+
+Results on my Windows/XAMPP computer (20.12.2026, run by Claude through helper
+scripts and the browser on my computer, XAMPP PHP 8.0.30, MariaDB 10.4.32 on port 3307):
+
+- [x] `composer update firebase/php-jwt` – installed php-jwt 7.3.1, Composer
+      reported "Nothing to modify in lock file" and no security advisories
+- [x] Database backup with mysqldump, then `database/milestone4.sql` run twice:
+      the address column was added, the row counts stayed the same
+      (4 users, 2 profiles, 4 services, 6 pairs, 3 bookings, 1 review)
+- [x] PHP lint of all backend files – no errors
+- [x] `smoke.php ... crud` – passed (authentication, security, CRUD, logs)
+- [x] `smoke.php ... locations` with the fake provider – passed
+- [x] Live Nominatim search through the API – 200, five matches for
+      "Vijecnica, Sarajevo"
+- [x] Manual test in Chrome of all roles: guest redirect to login, customer
+      booking with live address search, "Access denied" on the admin page,
+      cleaner confirm and complete, customer review, admin dashboard tables
+      and deletes
