@@ -1,12 +1,13 @@
-
 <section class="container py-5">
 
     <div class="mb-4">
         <h1>Admin Dashboard</h1>
         <p class="text-muted">
-            Manage CleanGo users, cleaners and bookings.
+            Manage CleanGo users, cleaners, services, bookings and reviews.
         </p>
     </div>
+
+    <div id="admin-message"></div>
 
     <!-- Statistics -->
     <div class="row g-3 mb-5">
@@ -15,7 +16,7 @@
             <div class="card h-100 border-0 shadow-sm">
                 <div class="card-body">
                     <p class="text-muted">Total Users</p>
-                    <h2>24</h2>
+                    <h2 id="stat-users">0</h2>
                 </div>
             </div>
         </div>
@@ -24,7 +25,7 @@
             <div class="card h-100 border-0 shadow-sm">
                 <div class="card-body">
                     <p class="text-muted">Active Cleaners</p>
-                    <h2>2</h2>
+                    <h2 id="stat-cleaners">0</h2>
                 </div>
             </div>
         </div>
@@ -33,7 +34,7 @@
             <div class="card h-100 border-0 shadow-sm">
                 <div class="card-body">
                     <p class="text-muted">Total Bookings</p>
-                    <h2>12</h2>
+                    <h2 id="stat-bookings">0</h2>
                 </div>
             </div>
         </div>
@@ -50,38 +51,10 @@
                     <th>Name</th>
                     <th>Email</th>
                     <th>Role</th>
-                    <th>Status</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
-
-            <tbody>
-                <tr>
-                    <td>Lejla K.</td>
-                    <td>lejla@example.com</td>
-                    <td>Customer</td>
-                    <td>
-                        <span class="badge bg-success">Active</span>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Amila H.</td>
-                    <td>amila@example.com</td>
-                    <td>Cleaner</td>
-                    <td>
-                        <span class="badge bg-success">Active</span>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Sara M.</td>
-                    <td>sara@example.com</td>
-                    <td>Cleaner</td>
-                    <td>
-                        <span class="badge bg-success">Active</span>
-                    </td>
-                </tr>
-            </tbody>
+            <tbody id="admin-users"></tbody>
         </table>
     </div>
 
@@ -93,73 +66,113 @@
             <thead>
                 <tr>
                     <th>Name</th>
-                    <th>Service</th>
+                    <th>Location</th>
                     <th>Hourly Rate</th>
                     <th>Rating</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
+            <tbody id="admin-cleaners"></tbody>
+        </table>
+    </div>
 
-            <tbody>
-                <tr>
-                    <td>Amila H.</td>
-                    <td>Home Cleaning</td>
-                    <td>25 KM</td>
-                    <td>⭐ 4.9</td>
-                </tr>
+    <!-- Services -->
+    <h2 class="h4 mb-3">Services</h2>
 
+    <form id="admin-service-form" class="row g-2 mb-3">
+        <div class="col-md-3">
+            <input type="text" id="service-name" class="form-control"
+                   placeholder="Service name" maxlength="100" required>
+        </div>
+        <div class="col-md-2">
+            <input type="number" id="service-price" class="form-control"
+                   placeholder="Price (KM)" min="0" step="0.5" required>
+        </div>
+        <div class="col-md-5">
+            <input type="text" id="service-description" class="form-control"
+                   placeholder="Description">
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-success w-100">Add Service</button>
+        </div>
+    </form>
+
+    <div class="table-responsive mb-5">
+        <table class="table table-hover align-middle">
+            <thead>
                 <tr>
-                    <td>Sara M.</td>
-                    <td>Deep Cleaning</td>
-                    <td>30 KM</td>
-                    <td>⭐ 4.8</td>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Base Price</th>
+                    <th>Actions</th>
                 </tr>
-            </tbody>
+            </thead>
+            <tbody id="admin-services"></tbody>
+        </table>
+    </div>
+
+    <!-- Cleaner services -->
+    <h2 class="h4 mb-3">Cleaner Services</h2>
+
+    <form id="admin-pair-form" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <select id="pair-cleaner" class="form-select" required></select>
+        </div>
+        <div class="col-md-5">
+            <select id="pair-service" class="form-select" required></select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-success w-100">Assign</button>
+        </div>
+    </form>
+
+    <div class="table-responsive mb-5">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Cleaner</th>
+                    <th>Service</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="admin-pairs"></tbody>
         </table>
     </div>
 
     <!-- Bookings -->
     <h2 class="h4 mb-3">Bookings</h2>
 
-    <div class="table-responsive mb-4">
+    <div class="table-responsive mb-5">
         <table class="table table-hover align-middle">
             <thead>
                 <tr>
                     <th>Customer</th>
                     <th>Cleaner</th>
+                    <th>Service</th>
                     <th>Date</th>
                     <th>Status</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
-
-            <tbody>
-                <tr>
-                    <td>Lejla K.</td>
-                    <td>Amila H.</td>
-                    <td>November 3, 2026</td>
-                    <td>
-                        <span class="badge bg-warning text-dark">
-                            Pending
-                        </span>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Hana M.</td>
-                    <td>Sara M.</td>
-                    <td>November 5, 2026</td>
-                    <td>
-                        <span class="badge bg-success">
-                            Confirmed
-                        </span>
-                    </td>
-                </tr>
-            </tbody>
+            <tbody id="admin-bookings"></tbody>
         </table>
     </div>
 
-    <p class="text-muted small">
-        Demo data for Milestone 1. Database functionality
-        will be added in later milestones.
-    </p>
+    <!-- Reviews -->
+    <h2 class="h4 mb-3">Reviews</h2>
+
+    <div class="table-responsive mb-4">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Booking</th>
+                    <th>Rating</th>
+                    <th>Comment</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="admin-reviews"></tbody>
+        </table>
+    </div>
 
 </section>

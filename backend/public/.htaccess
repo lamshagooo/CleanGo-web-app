@@ -1,2 +1,4 @@
 RewriteEngine On
+# Apache can hide the Authorization header from PHP. This passes it on.
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 RewriteRule ^ index.php [END]

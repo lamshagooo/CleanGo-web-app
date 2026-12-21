@@ -13,7 +13,7 @@ book cleaning services.
 - Backend: PHP, FlightPHP
 - Database: MySQL with PDO
 - API: REST API
-- Authentication: JWT (planned)
+- Authentication: JWT (firebase/php-jwt)
 
 ## Project Structure
 - frontend/views – HTML pages
@@ -22,7 +22,8 @@ book cleaning services.
 - backend/routes – API endpoints
 - backend/services – Business logic
 - backend/dao – Database access
-- backend/middleware – Authentication and validation
+- backend/middleware – Authentication, roles, request logging and error handling
+- backend/utils – Logger (info.log and error.log)
 - backend/config – Configuration
 - backend/logs – Application logs
 - docs – Project documentation
@@ -129,11 +130,73 @@ Temporary records were created, updated, and deleted during testing.
   Keep the provider URL configurable and maintain the one-request-per-second
   limit for the public service. Follow the
   [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/).
-- Write failed Nominatim requests to `backend/logs/external-api.log` and return a
-  short error message to the user.
+- Write failed Nominatim requests to the error log and return a short error
+  message to the user (since Milestone 4: `backend/logs/error.log`).
 - On XAMPP (PHP 8.0), HTTPS requests use `C:/xampp/apache/bin/curl-ca-bundle.crt`.
 - Keep local database settings in the ignored config file and keep API keys out of Git.
-- Do not add Milestone 4 features (JWT, middleware, frontend integration) yet.
 - Use `backend/tests/smoke.php` and the README instructions to verify changes.
   Keep the existing Milestone 2 DAO test available.
 
+
+----------------------------------------------------
+## Milestone 4 – Authentication, Middleware, Logging and Connected Frontend
+
+### Authentication
+- `POST /auth/register` and `POST /auth/login` return `{ token, user }`.
+- Registration allows only the roles `customer` and `cleaner`. Admin accounts
+  come from the database.
+- Tokens are created in `AuthService` with firebase/php-jwt (HS256, one day).
+  The secret is `jwt_secret` in the ignored `backend/config/config.php`.
+- Never return or log passwords or tokens.
+
+### Middleware (backend/middleware)
+- `AuthMiddleware` – reads `Authorization: Bearer <token>`, saves the user with
+  `Flight::set('user', ...)` or stops with 401.
+- `RoleMiddleware(['admin'])` – stops with 403 when the role is not allowed.
+  Always use it after `AuthMiddleware`.
+- Add both to routes with `Flight::group('', ..., [middlewares])` or
+  `->addMiddleware(...)`.
+- `RequestLogMiddleware` is registered in `public/index.php` with
+  `Flight::onEvent('flight.response.sent', ...)`.
+- `ErrorMiddleware` is registered with `Flight::map('error', ...)`.
+  Services only throw exceptions:
+  - `InvalidArgumentException` → 400
+  - `OutOfBoundsException` → 404
+  - `DomainException` → 409
+  - `PDOException` → 409 or 500 (logged as a database error)
+  - `RuntimeException` with code 401, 403, 429, 502 or 504 → that status
+
+### Authorization
+- Public reads: services, cleaner profiles, cleaner services and cleaner reviews.
+- Ownership rules live in the services (`getAllFor`, `createFor`, `updateFor`,
+  `checkOwner`) and use `forbid()` from `BaseService` for 403.
+- Admin routes are in the admin group at the end of `routes/crud.php`.
+- Update the access table in README.md and `openapi.json` when a rule changes.
+
+### Logging
+- Use `Logger::info()` and `Logger::error()` from `backend/utils/Logger.php`.
+- `info.log`: every response, successful logins, registrations, successful
+  external API calls.
+- `error.log`: failed logins (email only), 401, 403, database errors, server
+  errors, external API failures.
+
+### Frontend
+- `frontend/js/api.js` holds `API_URL`, the token helpers and `apiRequest()`.
+  All AJAX calls go through `apiRequest()`, which adds the token and handles
+  401 (log in again) and 403 (access denied message).
+- `frontend/js/clean.js` holds the SPA router, the role check for pages
+  (`protectedPages`) and one function per page.
+- Never hard-code application data in the views. Load it from the API.
+- Keep the existing Bootstrap layout and CSS classes.
+- Use `escapeHtml()` for every value from the API that goes into HTML
+  (it also escapes quotes, because values are used in attributes), or `textContent`.
+- The booking address can be chosen from the Nominatim search or typed by hand,
+  so booking still works when the external API is down.
+
+### Testing
+- `backend/tests/smoke.php` logs in with the demo accounts
+  (password `Password123!`) and checks 401, 403, role escalation, protected
+  booking fields, ownership, password hashes in responses, CRUD and the log files.
+- The code must run on PHP 8.0 (XAMPP). Do not use PHP 8.1+ features such as
+  enums, readonly properties or `new` in initializers.
+- Test the frontend in the browser with all three roles before a submission.

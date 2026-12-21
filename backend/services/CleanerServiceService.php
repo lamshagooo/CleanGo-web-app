@@ -44,6 +44,18 @@ class CleanerServiceService extends BaseService {
         $this->dao->deleteByIds($cleanerId, $serviceId);
     }
 
+    // Admin can manage all pairs. A cleaner can manage only pairs
+    // for their own cleaner profile.
+    public function checkOwner($cleanerId, $user) {
+        if ($this->isAdmin($user)) {
+            return;
+        }
+        $profile = (new CleanerProfileDao())->getByUserId($user['id']);
+        if (!$profile || (int) $profile['id'] !== (int) $cleanerId) {
+            $this->forbid('You can only manage services for your own profile.');
+        }
+    }
+
     private function checkService($value) {
         $serviceId = $this->integer($value, 'service_id');
         if (!(new ServiceDao())->getById($serviceId)) {

@@ -32,6 +32,15 @@ class BaseService {
         $this->dao->delete($id);
     }
 
+    // Stops the request with 403 Forbidden (handled by ErrorMiddleware).
+    protected function forbid($message) {
+        throw new RuntimeException($message, 403);
+    }
+
+    protected function isAdmin($user) {
+        return $user['role'] === 'admin';
+    }
+
     protected function fields($data, $required, $optional, $current) {
         if (!$data || array_diff(array_keys($data), array_merge($required, $optional))) {
             throw new InvalidArgumentException('Supply at least one supported field and remove unknown fields.');

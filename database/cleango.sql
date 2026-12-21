@@ -1,5 +1,6 @@
 -- CLEANGO DATABASE
 -- Milestone 2: Database and DAO Layer
+-- Milestone 4: bookings.address column and working demo passwords
 
 CREATE DATABASE IF NOT EXISTS cleango_db
 CHARACTER SET utf8mb4
@@ -76,6 +77,7 @@ CREATE TABLE bookings (
     booking_time TIME NOT NULL,
     duration INT NOT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    address VARCHAR(255) NULL,
 
     FOREIGN KEY (user_id)
         REFERENCES users(id),
@@ -107,13 +109,14 @@ CREATE TABLE reviews (
 -- ==========================================
 
 -- Users
--- Password values below are sample hashes, not real login credentials.
+-- Demo login: every sample user has the password Password123!
+-- The values below are password_hash() results, never plain text.
 
 INSERT INTO users (name, email, password, role) VALUES
-('Amila H.', 'amila@example.com', '$2y$10$abcdefghijklmnopqrstuuVh3eT0cTnSkD6x3I5B1qQ1nXh2rZk3e', 'cleaner'),
-('Sara M.', 'sara@example.com', '$2y$10$abcdefghijklmnopqrstuuVh3eT0cTnSkD6x3I5B1qQ1nXh2rZk3e', 'cleaner'),
-('Ema K.', 'ema@example.com', '$2y$10$abcdefghijklmnopqrstuuVh3eT0cTnSkD6x3I5B1qQ1nXh2rZk3e', 'customer'),
-('Admin', 'admin@example.com', '$2y$10$abcdefghijklmnopqrstuuVh3eT0cTnSkD6x3I5B1qQ1nXh2rZk3e', 'admin');
+('Amila H.', 'amila@example.com', '$2y$10$/cPQMM28wD3l2MQALRBC8e1GKM0WVgWHMLe.fuJhcLH0VCSUptoc.', 'cleaner'),
+('Sara M.', 'sara@example.com', '$2y$10$/cPQMM28wD3l2MQALRBC8e1GKM0WVgWHMLe.fuJhcLH0VCSUptoc.', 'cleaner'),
+('Ema K.', 'ema@example.com', '$2y$10$/cPQMM28wD3l2MQALRBC8e1GKM0WVgWHMLe.fuJhcLH0VCSUptoc.', 'customer'),
+('Admin', 'admin@example.com', '$2y$10$/cPQMM28wD3l2MQALRBC8e1GKM0WVgWHMLe.fuJhcLH0VCSUptoc.', 'admin');
 
 
 -- Cleaner profiles

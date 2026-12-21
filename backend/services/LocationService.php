@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../utils/Logger.php';
+
 class LocationService {
     public function search($address) {
         if (!is_string($address) || mb_strlen(trim($address)) < 3 || mb_strlen($address) > 200) {
@@ -53,6 +55,7 @@ class LocationService {
             ];
         }
 
+        Logger::info('External API: Nominatim search returned ' . count($matches) . ' result(s)');
         return [
             'matches' => $matches,
             'attribution' => '© OpenStreetMap contributors',
@@ -71,7 +74,6 @@ class LocationService {
     }
 
     private function logError($message) {
-        $line = date('Y-m-d H:i:s') . ' Nominatim error: ' . $message . PHP_EOL;
-        file_put_contents(__DIR__ . '/../logs/external-api.log', $line, FILE_APPEND);
+        Logger::error('External API: Nominatim ' . $message);
     }
 }
